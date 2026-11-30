@@ -33,11 +33,11 @@ class MessageTemplates::HookExecutionService
 
     # out_of_office_messages, not out_of_office_message -- an Instagram inbox can
     # leave the first wording empty and still have later variants to send.
-    inbox.out_of_office? && conversation.messages.today.template.empty? && inbox.out_of_office_messages.any?
+    inbox.out_of_office? && conversation.messages.today.template.without_missed_call_messages.empty? && inbox.out_of_office_messages.any?
   end
 
   def first_message_from_contact?
-    conversation.messages.outgoing.count.zero? && conversation.messages.template.count.zero?
+    conversation.messages.outgoing.count.zero? && conversation.messages.template.without_missed_call_messages.count.zero?
   end
 
   def should_send_greeting?
