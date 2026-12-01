@@ -11,7 +11,7 @@ RSpec.describe Facebook::SendReactionService do
   let(:message)      { instance_double(Message, conversation: conversation, source_id: 'mid.abc', id: 42, account: account) }
 
   before do
-    allow(contact).to receive(:get_source_id).with(1).and_return('psid_xyz')
+    allow(Messaging::RecipientSourceId).to receive(:for).with(conversation).and_return('psid_xyz')
   end
 
   describe '#perform' do
@@ -46,7 +46,7 @@ RSpec.describe Facebook::SendReactionService do
     end
 
     it 'is a no-op when psid is blank' do
-      allow(contact).to receive(:get_source_id).and_return(nil)
+      allow(Messaging::RecipientSourceId).to receive(:for).and_return(nil)
       allow(Facebook::Messenger::Bot).to receive(:deliver)
 
       result = described_class.new(message: message, emoji: '❤️', action: 'react').perform

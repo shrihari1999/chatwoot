@@ -14,7 +14,7 @@ RSpec.describe Instagram::SendReactionService do
   let(:success_response) { instance_double(HTTParty::Response, success?: true, parsed_response: { 'recipient_id' => 'igsid_xyz' }) }
 
   before do
-    allow(contact).to receive(:get_source_id).with(1).and_return('igsid_xyz')
+    allow(Messaging::RecipientSourceId).to receive(:for).with(conversation).and_return('igsid_xyz')
     stub_const('GlobalConfigService', Class.new { def self.load(_, default = nil); default; end })
   end
 
@@ -50,7 +50,7 @@ RSpec.describe Instagram::SendReactionService do
     end
 
     it 'is a no-op when igsid is blank' do
-      allow(contact).to receive(:get_source_id).and_return(nil)
+      allow(Messaging::RecipientSourceId).to receive(:for).and_return(nil)
       allow(HTTParty).to receive(:post)
 
       result = described_class.new(message: message, emoji: '❤️', action: 'react').perform

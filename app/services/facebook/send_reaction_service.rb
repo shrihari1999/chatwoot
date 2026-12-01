@@ -38,7 +38,7 @@ class Facebook::SendReactionService
   end
 
   def recipient_psid
-    @recipient_psid ||= message.conversation.contact.get_source_id(message.conversation.inbox_id)
+    @recipient_psid ||= Messaging::RecipientSourceId.for(message.conversation)
   end
 
   def message_id
