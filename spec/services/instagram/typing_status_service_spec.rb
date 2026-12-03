@@ -13,7 +13,7 @@ RSpec.describe Instagram::TypingStatusService do
 
   before do
     allow(Messaging::RecipientSourceId).to receive(:for).with(conversation).and_return('igsid_xyz')
-    stub_const('GlobalConfigService', Class.new { def self.load(_, default = nil); default; end })
+    stub_const('GlobalConfigService', Class.new { def self.load(_, default = nil) = default })
   end
 
   describe '#perform' do
