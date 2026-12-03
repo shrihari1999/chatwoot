@@ -32,7 +32,7 @@ class Facebook::MarkAsReadService
   end
 
   def recipient_psid
-    @recipient_psid ||= conversation.contact.get_source_id(conversation.inbox_id)
+    @recipient_psid ||= Messaging::RecipientSourceId.for(conversation)
   end
 
   def mark_seen

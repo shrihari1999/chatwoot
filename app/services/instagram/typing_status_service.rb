@@ -32,7 +32,7 @@ class Instagram::TypingStatusService
   end
 
   def recipient_id
-    @recipient_id ||= conversation.contact.get_source_id(conversation.inbox_id)
+    @recipient_id ||= Messaging::RecipientSourceId.for(conversation)
   end
 
   def instagram_id

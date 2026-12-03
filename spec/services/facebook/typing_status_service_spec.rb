@@ -53,9 +53,35 @@ RSpec.describe Facebook::TypingStatusService do
       end
     end
 
+    # A Freshchat-imported contact keeps its archive contact_inbox (placeholder
+    # source_id) next to the live one on the same inbox; the placeholder must
+    # never be used as the recipient.
+    context 'when the contact also has a Freshchat-imported contact_inbox on the inbox' do
+      let!(:archive_contact_inbox) do
+        create(:contact_inbox, inbox: inbox, contact: contact, source_id: 'freshchat-customer-6fca1c89-9cc8-4ae3-ac51-827ef16f91c1')
+      end
+
+      it 'sends to the conversation\'s own PSID' do
+        expect(Facebook::Messenger::Bot).to receive(:deliver).with(
+          { recipient: { id: 'buyer_psid_123' }, sender_action: 'typing_on' },
+          page_id: facebook_channel.page_id
+        )
+        described_class.new(conversation: conversation, typing_status: 'on').perform
+      end
+
+      it 'sends to the live PSID when the conversation hangs off the archive' do
+        conversation.update!(contact_inbox: archive_contact_inbox)
+        expect(Facebook::Messenger::Bot).to receive(:deliver).with(
+          { recipient: { id: 'buyer_psid_123' }, sender_action: 'typing_on' },
+          page_id: facebook_channel.page_id
+        )
+        described_class.new(conversation: conversation, typing_status: 'on').perform
+      end
+    end
+
     context 'when recipient PSID is blank' do
       before do
-        allow_any_instance_of(Contact).to receive(:get_source_id).with(inbox.id).and_return(nil)
+        allow(Messaging::RecipientSourceId).to receive(:for).with(conversation).and_return(nil)
       end
 
       it 'does not call the Facebook API' do

@@ -41,7 +41,7 @@ class Instagram::SendReactionService
   end
 
   def recipient_id
-    @recipient_id ||= message.conversation.contact.get_source_id(message.conversation.inbox_id)
+    @recipient_id ||= Messaging::RecipientSourceId.for(message.conversation)
   end
 
   def message_id

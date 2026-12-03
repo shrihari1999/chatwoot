@@ -12,7 +12,7 @@ RSpec.describe Instagram::MarkAsReadService do
   let(:success_response) { instance_double(HTTParty::Response, success?: true, parsed_response: { 'recipient_id' => 'igsid_xyz' }) }
 
   before do
-    allow(contact).to receive(:get_source_id).with(1).and_return('igsid_xyz')
+    allow(Messaging::RecipientSourceId).to receive(:for).with(conversation).and_return('igsid_xyz')
     allow(GlobalConfigService).to receive(:load).with('INSTAGRAM_API_VERSION', 'v22.0').and_return('v22.0')
   end
 
@@ -42,7 +42,7 @@ RSpec.describe Instagram::MarkAsReadService do
     end
 
     it 'is a no-op when igsid is blank' do
-      allow(contact).to receive(:get_source_id).and_return(nil)
+      allow(Messaging::RecipientSourceId).to receive(:for).and_return(nil)
       allow(HTTParty).to receive(:post)
 
       described_class.new(conversation: conversation).perform
