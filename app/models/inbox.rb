@@ -49,6 +49,7 @@ class Inbox < ApplicationRecord
   include InboxAgentAvailability
   include InboxBrandedEmailLayoutable
   include InboxBotStatus
+  include InboxCsat
 
   # Extra out-of-office wordings an Instagram inbox cycles through, on top of
   # the one in out_of_office_message. Four total is what the settings UI renders.
@@ -62,6 +63,7 @@ class Inbox < ApplicationRecord
   validates :greeting_message, length: { maximum: Limits::GREETING_MESSAGE_MAX_LENGTH }
   validate :ensure_valid_max_assignment_limit
   validate :ensure_valid_out_of_office_message_variants
+  validate -> { errors.add(:portal_id, :invalid) if portal_id.present? && portal&.account_id != account_id }, if: :will_save_change_to_portal_id?
 
   belongs_to :account
   belongs_to :portal, optional: true
