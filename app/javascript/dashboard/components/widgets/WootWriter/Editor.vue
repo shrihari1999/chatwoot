@@ -38,7 +38,6 @@ import {
   buildMessageSchema,
   buildEditor,
   EditorView,
-  MessageMarkdownTransformer,
   EditorState,
   Selection,
   imageResizeView,
@@ -60,7 +59,7 @@ import {
   getSelectionCoords,
   calculateMenuPosition,
   getEffectiveChannelType,
-  stripUnsupportedFormatting,
+  parseMarkdownSafely,
   createVariableInputRule,
   serializeMessageContent,
 } from 'dashboard/helper/editorHelper';
@@ -165,10 +164,8 @@ const editorMenuOptions = computed(() => {
 
 const createState = (content, placeholder, plugins = [], methods = {}) => {
   const schema = editorSchema.value;
-  // Strip unsupported formatting before parsing to prevent "Token type not supported" errors
-  const sanitizedContent = stripUnsupportedFormatting(content, schema);
   return EditorState.create({
-    doc: new MessageMarkdownTransformer(schema).parse(sanitizedContent),
+    doc: parseMarkdownSafely(schema, content),
     plugins: buildEditor({
       schema,
       placeholder,
@@ -675,12 +672,7 @@ function insertContentIntoEditor(content, defaultFrom = 0) {
   const from = defaultFrom || editorView.state.selection.from || 0;
   // Use the editor's current schema to ensure compatibility with buildMessageSchema
   const currentSchema = editorView.state.schema;
-  // Strip unsupported formatting before parsing to ensure content can be inserted
-  // into channels that don't support certain markdown features (e.g., API channels)
-  const sanitizedContent = stripUnsupportedFormatting(content, currentSchema);
-  let node = new MessageMarkdownTransformer(currentSchema).parse(
-    sanitizedContent
-  );
+  const node = parseMarkdownSafely(currentSchema, content);
 
   insertNodeIntoEditor(node, from, undefined);
 }

@@ -14,7 +14,6 @@ import {
   buildMessageSchema,
   buildEditor,
   EditorView,
-  MessageMarkdownTransformer,
   EditorState,
   Selection,
 } from '@chatwoot/prosemirror-schema';
@@ -22,7 +21,10 @@ import {
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { isComposing } from 'shared/helpers/KeyboardHelpers';
 
-import { serializeMessageContent } from 'dashboard/helper/editorHelper';
+import {
+  parseMarkdownSafely,
+  serializeMessageContent,
+} from 'dashboard/helper/editorHelper';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
@@ -70,7 +72,7 @@ const createState = (
   enabledMenuOptions = []
 ) => {
   return EditorState.create({
-    doc: new MessageMarkdownTransformer(copilotSchema).parse(content),
+    doc: parseMarkdownSafely(copilotSchema, content),
     plugins: buildEditor({
       schema: copilotSchema,
       placeholder,

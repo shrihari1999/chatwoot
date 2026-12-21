@@ -23,6 +23,7 @@ import {
   getMenuAnchor,
   getSelectionCoords,
   insertAtCursor,
+  parseMarkdownSafely,
   removeSignature,
   replaceSignature,
   serializeMessageContent,
@@ -1624,5 +1625,68 @@ describe('createVariableInputRule', () => {
 
     expect(view.state.doc.textContent).toBe('{{contact.name}}');
     view.destroy();
+  });
+});
+
+describe('parseMarkdownSafely', () => {
+  const schemaFor = channel =>
+    buildMessageSchema(FORMATTING[channel].marks, FORMATTING[channel].nodes);
+
+  // A line indented by 4 spaces or a tab is an indented code block, which
+  // the stripper doesn't touch; channels without code blocks used to throw
+  // `Token type code_block not supported by Markdown parser` (Sentry
+  // 7910083699), leaving the editor on the previous conversation's draft.
+  describe.each(['Channel::Instagram', 'Channel::Tiktok', 'Channel::Line'])(
+    'on %s',
+    channel => {
+      const channelSchema = schemaFor(channel);
+
+      it('loads a draft with a 4-space indented line, keeping its text', () => {
+        const doc = parseMarkdownSafely(
+          channelSchema,
+          'สวัสดีค่ะ\n\n    ราคา 1,490 บาท'
+        );
+
+        expect(doc.textContent).toBe('สวัสดีค่ะ    ราคา 1,490 บาท');
+        expect(doc.childCount).toBe(2);
+      });
+
+      it('loads a draft that starts with a tab', () => {
+        const doc = parseMarkdownSafely(channelSchema, '\tFirst\nSecond');
+
+        expect(doc.textContent).toBe('\tFirstSecond');
+        expect(doc.child(0).childCount).toBe(3); // text, hard_break, text
+      });
+    }
+  );
+
+  it('still parses formatting the channel supports', () => {
+    const doc = parseMarkdownSafely(
+      schemaFor('Channel::Instagram'),
+      '**bold**\n\n- item'
+    );
+
+    expect(
+      doc
+        .child(0)
+        .child(0)
+        .marks.map(m => m.type.name)
+    ).toEqual(['strong']);
+    expect(doc.child(1).type.name).toBe('bullet_list');
+  });
+
+  it('keeps an indented code block where the channel supports it', () => {
+    const doc = parseMarkdownSafely(
+      schemaFor('Channel::WebWidget'),
+      '    code line'
+    );
+
+    expect(doc.child(0).type.name).toBe('code_block');
+  });
+
+  it('returns an empty document for empty content', () => {
+    const doc = parseMarkdownSafely(schemaFor('Channel::Instagram'), '');
+
+    expect(doc.textContent).toBe('');
   });
 });
