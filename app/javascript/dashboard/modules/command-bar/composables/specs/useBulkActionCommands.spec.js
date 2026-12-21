@@ -95,20 +95,23 @@ describe('useBulkActionCommands', () => {
     });
   });
 
-  it('should include snooze options in bulk actions', () => {
+  // FORK (#69): bulk "Waiting on customer" is one click, no page of durations.
+  it('snoozes the selection until the next reply in one click', () => {
     select([1, 2]);
     const { bulkActionCommands } = useBulkActionCommands();
+    const snooze = byId(bulkActionCommands, 'bulk_action_snooze_conversation');
 
+    expect(snooze.page).toBeUndefined();
     expect(
-      byId(bulkActionCommands, 'bulk_action_snooze_conversation').page
-    ).toBe(true);
-    const options = bulkActionCommands.value
-      .filter(action => action.parent === 'bulk_action_snooze_conversation')
-      .map(action => action.id);
-    expect(options).toEqual(
-      Object.values(wootConstants.SNOOZE_OPTIONS).map(
-        option => `bulk_action_snooze_conversation-${option}`
+      bulkActionCommands.value.filter(
+        action => action.parent === 'bulk_action_snooze_conversation'
       )
+    ).toEqual([]);
+
+    snooze.run();
+    expect(emitter.emit).toHaveBeenCalledWith(
+      'CMD_BULK_ACTION_SNOOZE_CONVERSATION',
+      wootConstants.SNOOZE_OPTIONS.UNTIL_NEXT_REPLY
     );
   });
 

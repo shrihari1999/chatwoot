@@ -700,26 +700,8 @@ describe('ReplyBox', () => {
       'http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/dashboard.png';
     const content = `Here is the dashboard\n\n![](${imageUrl})`;
 
-    it('attaches the files of a response picked in the editor', async () => {
-      const { wrapper } = mountWith({
-        inbox: { channel_type: 'Channel::WebWidget' },
-      });
-      await flushPromises();
-
-      wrapper
-        .findComponent({ name: 'WootMessageEditor' })
-        .vm.$emit('attachCannedFiles', { content, files: [pdf] });
-
-      expect(wrapper.vm.attachedFiles).toEqual([
-        expect.objectContaining({
-          blobSignedId: 'signed-pdf',
-          thumb: '/guide.pdf',
-          resource: pdf,
-        }),
-      ]);
-      wrapper.unmount();
-    });
-
+    // FORK: the editor's canned files reach attachCannedResponseFiles (fork shape), so
+    // upstream's editor -> attachCannedFiles test is removed; the bus path below stays.
     it('attaches the images of the text too where the channel cannot show them', async () => {
       const { wrapper } = mountWith({
         inbox: { channel_type: 'Channel::Whatsapp' },
