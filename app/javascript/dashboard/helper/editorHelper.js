@@ -583,6 +583,31 @@ const buildPlainTextDoc = (schema, text) => {
 };
 
 /**
+ * Parses markdown into a doc for the given schema, never throwing.
+ *
+ * Unsupported formatting is stripped first, but markdown the stripper can't
+ * see still reaches the parser as a token the schema has no handler for, and
+ * the parse throws (eg. a line indented by 4 spaces or a tab is an indented
+ * code block: `Token type code_block not supported` on Instagram). Thrown
+ * while loading a draft, that leaves the editor showing the previous
+ * conversation's content; thrown from the canned-response picker, the agent
+ * gets nothing. Fall back to the text as plain paragraphs instead.
+ *
+ * @param {Object} schema - The ProseMirror schema to parse into.
+ * @param {string} content - The markdown content.
+ * @returns {Object} - A ProseMirror doc node.
+ */
+export const parseMarkdownSafely = (schema, content) => {
+  const sanitizedContent = stripUnsupportedFormatting(content, schema);
+  try {
+    return new MessageMarkdownTransformer(schema).parse(sanitizedContent);
+  } catch (e) {
+    Sentry.captureException(e, { level: 'warning' });
+    return buildPlainTextDoc(schema, sanitizedContent ?? '');
+  }
+};
+
+/**
  * Centralized node creation function that handles the creation of different types of nodes based on the specified type.
  * @param {Object} editorView - The editor view instance.
  * @param {string} nodeType - The type of node to create ('mention', 'cannedResponse', 'variable', 'emoji').
@@ -604,26 +629,8 @@ const createNode = (editorView, nodeType, content) => {
 
       return mentionNode;
     }
-    case 'cannedResponse': {
-      // Strip unsupported formatting before parsing to ensure content can be inserted
-      // into channels that don't support certain markdown features (e.g., API channels)
-      const sanitizedContent = stripUnsupportedFormatting(
-        content,
-        state.schema
-      );
-      try {
-        return new MessageMarkdownTransformer(state.schema).parse(
-          sanitizedContent
-        );
-      } catch (e) {
-        // Markdown the stripper missed still reaches the parser as a token the
-        // schema has no handler for (eg. `Token type strong_open not supported`).
-        // That throw propagates out of the picker's click handler and the agent
-        // gets nothing at all — insert the text unformatted instead.
-        Sentry.captureException(e);
-        return buildPlainTextDoc(state.schema, sanitizedContent);
-      }
-    }
+    case 'cannedResponse':
+      return parseMarkdownSafely(state.schema, content);
     case 'variable':
       return state.schema.text(content);
     case 'emoji':
