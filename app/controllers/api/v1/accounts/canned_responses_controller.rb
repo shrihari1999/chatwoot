@@ -66,11 +66,14 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   def attach_files
     return if file_blob_ids.blank?
 
+    # AccountBlobFinder (upstream, v4.20.3) also rejects a blob attached to another
+    # account's records; it returns nil for that and for a bad signature alike.
+    finder = AccountBlobFinder.new(Current.account)
     blobs = file_blob_ids.map do |signed_id|
-      ActiveStorage::Blob.find_signed!(signed_id)
-    rescue ActiveRecord::RecordNotFound, ActiveSupport::MessageVerifier::InvalidSignature
-      @canned_response.errors.add(:files, 'contains an invalid attachment reference')
-      raise ActiveRecord::RecordInvalid, @canned_response
+      finder.find_signed(signed_id) || begin
+        @canned_response.errors.add(:files, 'contains an invalid attachment reference')
+        raise ActiveRecord::RecordInvalid, @canned_response
+      end
     end
     @canned_response.files.attach(blobs)
   end

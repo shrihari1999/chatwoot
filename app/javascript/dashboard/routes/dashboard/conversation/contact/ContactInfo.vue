@@ -255,6 +255,7 @@ export default {
             />
           </div>
           <div class="flex flex-row items-center gap-2">
+            <slot name="verification" />
             <span
               v-if="isInstagramVerified"
               v-tooltip.left="$t('CONTACT_PANEL.VERIFIED_ACCOUNT')"
@@ -283,12 +284,11 @@ export default {
         <p v-if="additionalAttributes.description" class="break-words mb-0.5">
           {{ additionalAttributes.description }}
         </p>
-        <div class="flex flex-col items-start w-full gap-2">
+        <div class="flex flex-col items-start w-full gap-1">
           <ContactInfoRow
             :href="contact.email ? `mailto:${contact.email}` : ''"
             :value="contact.email"
-            icon="mail"
-            emoji="✉️"
+            icon="i-lucide-mail"
             :title="$t('CONTACT_PANEL.EMAIL_ADDRESS')"
             show-copy
             editable
@@ -297,8 +297,7 @@ export default {
           <ContactInfoRow
             :href="contact.phone_number ? `tel:${contact.phone_number}` : ''"
             :value="contact.phone_number"
-            icon="call"
-            emoji="📞"
+            icon="i-lucide-phone"
             :title="$t('CONTACT_PANEL.PHONE_NUMBER')"
             show-copy
             editable
@@ -307,23 +306,20 @@ export default {
           <ContactInfoRow
             v-if="formattedWhatsappUsername"
             :value="formattedWhatsappUsername"
-            icon="brand-whatsapp"
-            emoji="💬"
+            icon="i-ri-whatsapp-line"
             :title="$t('CONTACT_PANEL.WHATSAPP_USERNAME')"
             show-copy
           />
           <ContactInfoRow
             v-if="contact.identifier"
             :value="contact.identifier"
-            icon="contact-identify"
-            emoji="🪪"
+            icon="i-lucide-fingerprint"
             :title="$t('CONTACT_PANEL.IDENTIFIER')"
           />
           <ContactInfoRow
             :href="companyLink"
             :value="additionalAttributes.company_name"
-            icon="building-bank"
-            emoji="🏢"
+            icon="i-lucide-building-2"
             :title="$t('CONTACT_PANEL.COMPANY')"
             :editable="!hasCompaniesFeature"
             @update="
@@ -346,8 +342,7 @@ export default {
           <ContactInfoRow
             v-if="location || additionalAttributes.location"
             :value="location || additionalAttributes.location"
-            icon="map"
-            emoji="🌍"
+            icon="i-lucide-map-pin"
             :title="$t('CONTACT_PANEL.LOCATION')"
           >
             <Flag

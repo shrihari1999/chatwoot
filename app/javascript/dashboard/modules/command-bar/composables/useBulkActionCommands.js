@@ -8,14 +8,15 @@ import { usePolicy } from 'dashboard/composables/usePolicy';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { emitter } from 'shared/helpers/mitt';
 
+import wootConstants from 'dashboard/constants/globals';
 import {
   CMD_BULK_ACTION_REOPEN_CONVERSATION,
   CMD_BULK_ACTION_RESOLVE_CONVERSATION,
+  CMD_BULK_ACTION_SNOOZE_CONVERSATION,
 } from 'dashboard/helper/commandbar/events';
 import {
   ICON_SNOOZE,
   commandPage,
-  createSnoozeOptions,
   localizeActions,
 } from 'dashboard/modules/command-bar/commands';
 import { isAConversationRoute } from 'dashboard/helper/routeHelpers';
@@ -29,15 +30,18 @@ const ICON_NONE = 'i-lucide-circle-slash';
 
 // Status changes go through the bulk toolbar, which owns the custom snooze modal.
 const BULK_ACTIONS = [
+  // FORK (#69): one click — waits until each customer's next reply, no durations page.
   {
     id: 'bulk_action_snooze_conversation',
     title: 'COMMAND_BAR.COMMANDS.SNOOZE_CONVERSATION',
     section: SECTION,
     icon: ICON_SNOOZE,
-    page: true,
-    placeholder: 'COMMAND_BAR.SNOOZE_PLACEHOLDER',
+    run: () =>
+      emitter.emit(
+        CMD_BULK_ACTION_SNOOZE_CONVERSATION,
+        wootConstants.SNOOZE_OPTIONS.UNTIL_NEXT_REPLY
+      ),
   },
-  ...createSnoozeOptions('bulk_action_snooze_conversation'),
   {
     id: 'bulk_action_reopen_conversation',
     title: 'COMMAND_BAR.COMMANDS.REOPEN_CONVERSATION',

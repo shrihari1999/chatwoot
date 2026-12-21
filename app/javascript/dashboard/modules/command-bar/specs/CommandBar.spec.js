@@ -186,7 +186,7 @@ describe('CommandBar', () => {
         'bulk',
         'conversation',
         'macro',
-        'canned',
+        // FORK: no 'canned' group (see CommandBar.vue).
         'account',
         'help',
         'back',

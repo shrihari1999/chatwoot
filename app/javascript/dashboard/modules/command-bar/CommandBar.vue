@@ -24,7 +24,6 @@ import { useListCommands } from 'dashboard/modules/command-bar/composables/useLi
 import { useBulkActionCommands } from 'dashboard/modules/command-bar/composables/useBulkActionCommands';
 import { useConversationCommands } from 'dashboard/modules/command-bar/composables/useConversationCommands';
 import { useMacroCommands } from 'dashboard/modules/command-bar/composables/useMacroCommands';
-import { useCannedResponseCommands } from 'dashboard/modules/command-bar/composables/useCannedResponseCommands';
 import { useAccountCommands } from 'dashboard/modules/command-bar/composables/useAccountCommands';
 import { useHelpCommands } from 'dashboard/modules/command-bar/composables/useHelpCommands';
 import { useSnoozeSuggestions } from 'dashboard/modules/command-bar/composables/useSnoozeSuggestions';
@@ -57,7 +56,6 @@ const { inboxCommands } = useInboxCommands();
 const { listCommands } = useListCommands();
 const { bulkActionCommands } = useBulkActionCommands();
 const { conversationCommands } = useConversationCommands();
-const { cannedResponseCommands } = useCannedResponseCommands();
 const { accountCommands } = useAccountCommands();
 const { helpCommands } = useHelpCommands();
 const { backCommands } = useBackCommands();
@@ -128,7 +126,9 @@ const sources = computed(() => {
     { id: 'inbox', commands: () => inboxCommands.value },
     { id: 'list', commands: () => listCommands.value },
     { id: 'macros', commands: () => macroCommands.value },
-    { id: 'canned', commands: () => cannedResponseCommands.value },
+    // FORK: no canned-response group. Upstream's (v4.21) lists every response and
+    // attaches files in its own format; the fork's `/` picker applies category
+    // visibility, Instagram wording rotation and the fork's file shape.
     ...general,
     { id: 'account', commands: () => accountCommands.value },
     { id: 'help', commands: () => helpCommands.value },
