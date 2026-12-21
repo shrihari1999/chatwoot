@@ -6,6 +6,7 @@ import { useElementSize } from '@vueuse/core';
 import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
 import TeamName from '../TeamName.vue';
+import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -14,6 +15,7 @@ import wootConstants from 'dashboard/constants/globals';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
 import { snoozedReopenTime } from 'dashboard/helper/snoozeHelpers';
 import { useInbox } from 'dashboard/composables/useInbox';
+import { useSessionVerification } from 'dashboard/composables/useSessionVerification';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
@@ -34,12 +36,10 @@ const store = useStore();
 const route = useRoute();
 const conversationHeader = ref(null);
 const { width } = useElementSize(conversationHeader);
-const { isAWebWidgetInbox, isAnEmailChannel } = useInbox();
+const { isAnEmailChannel } = useInbox();
 
 const currentChat = computed(() => store.getters.getSelectedChat);
 const accountId = computed(() => store.getters.getCurrentAccountId);
-
-const chatMetadata = computed(() => props.chat.meta);
 
 const backButtonUrl = computed(() => {
   const {
@@ -62,12 +62,7 @@ const backButtonUrl = computed(() => {
   });
 });
 
-const isHMACVerified = computed(() => {
-  if (!isAWebWidgetInbox.value) {
-    return true;
-  }
-  return chatMetadata.value.hmac_verified;
-});
+const { isUnverifiedSession } = useSessionVerification(() => props.chat);
 
 const mailSubject = computed(() => {
   if (!isAnEmailChannel.value) return '';
@@ -105,7 +100,7 @@ const hasMultipleInboxes = computed(
   () => store.getters['inboxes/getInboxes'].length > 1
 );
 
-const team = computed(() => chatMetadata.value?.team || {});
+const team = computed(() => props.chat.meta?.team || {});
 
 const hasSlaPolicyId = computed(
   () => props.chat?.applied_sla?.id && !currentContact.value?.blocked
@@ -153,13 +148,7 @@ const copyConversationId = async () => {
             v-tooltip="$t('CONVERSATION.HEADER.VERIFIED_ACCOUNT')"
             class="i-ph-seal-check-fill text-n-blue-11 text-sm flex-shrink-0"
           />
-          <fluent-icon
-            v-if="!isHMACVerified"
-            v-tooltip="$t('CONVERSATION.UNVERIFIED_SESSION')"
-            size="14"
-            class="text-n-amber-10 my-0 mx-0 min-w-[14px] flex-shrink-0"
-            icon="warning"
-          />
+          <UnverifiedVisitorBadge v-if="isUnverifiedSession" />
         </div>
 
         <div

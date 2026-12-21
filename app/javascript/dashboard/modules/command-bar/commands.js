@@ -96,6 +96,8 @@ export const OPEN_CONVERSATION_ACTIONS = [
   },
 ];
 
+// FORK (#69): snooze is relabelled "Waiting on customer" and is one click — it waits
+// until the customer's next reply instead of opening a page of durations.
 export const SNOOZE_CONVERSATION_ACTIONS = [
   {
     id: SNOOZE_CONVERSATION_PAGE,
@@ -103,10 +105,9 @@ export const SNOOZE_CONVERSATION_ACTIONS = [
     section: SECTION_CONVERSATION,
     icon: ICON_SNOOZE,
     shortcut: 'Alt+KeyM',
-    page: true,
-    placeholder: 'COMMAND_BAR.SNOOZE_PLACEHOLDER',
+    run: () =>
+      emitter.emit(CMD_SNOOZE_CONVERSATION, SNOOZE_OPTIONS.UNTIL_NEXT_REPLY),
   },
-  ...createSnoozeOptions(SNOOZE_CONVERSATION_PAGE),
 ];
 
 export const RESOLVED_CONVERSATION_ACTIONS = [

@@ -10,6 +10,8 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  account_id :integer          not null
+#  visibility :integer          default("shared"), not null
+#  created_by_id :bigint
 #
 
 class CannedResponse < ApplicationRecord
@@ -38,7 +40,15 @@ class CannedResponse < ApplicationRecord
 
   belongs_to :account
   belongs_to :category, class_name: 'CannedResponseCategory'
+  # Upstream's personal canned responses (v4.21). The fork's dashboard scopes visibility
+  # per category instead and never sets these, so every row stays `shared`; kept so the
+  # model matches the columns and upstream code relying on them keeps working.
+  belongs_to :created_by, class_name: 'User', optional: true
   has_many_attached :files
+
+  enum :visibility, { shared: 0, personal: 1 }, validate: true
+
+  scope :visible_to, ->(user) { shared.or(personal.where(created_by: user)) }
 
   # Longest edge of the preview variant. Every consumer of these URLs renders at
   # 32-40px (picker, settings list, edit form, composer thumb), so 96px covers 3x DPI.

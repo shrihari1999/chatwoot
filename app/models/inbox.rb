@@ -50,6 +50,7 @@ class Inbox < ApplicationRecord
   include InboxBrandedEmailLayoutable
   include InboxBotStatus
   include InboxCsat
+  include InboxPortalPasswordProtection
 
   # Extra out-of-office wordings an Instagram inbox cycles through, on top of
   # the one in out_of_office_message. Four total is what the settings UI renders.
@@ -72,6 +73,7 @@ class Inbox < ApplicationRecord
 
   has_many :campaigns, dependent: :destroy_async
   has_many :contact_inboxes, dependent: :destroy_async
+  has_many :contact_identity_signing_keys, class_name: 'ContactIdentity::SigningKey', dependent: :destroy_async
   has_many :contacts, through: :contact_inboxes
 
   has_many :inbox_members, dependent: :destroy_async
